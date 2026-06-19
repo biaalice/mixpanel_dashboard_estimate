@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Volumetria & Modelagem</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .glass-card { background: white; border-radius: 16px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05); border: 1px solid #e2e8f0; }
+        .math-box { font-family: 'Courier New', Courier, monospace; background: #f1f5f9; padding: 1rem; border-radius: 8px; border-left: 4px solid #4f46e5; margin: 1rem 0; overflow-x: auto; }
+    </style>
+</head>
+<body class="p-4 md:p-8 text-slate-800">
+
+    <div class="max-w-5xl mx-auto space-y-6">
+        
+        <header class="mb-4">
+            <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Dashboard de Telemetria</h1>
+            <p class="text-slate-500">Estimativas, Funis de Conversão e Arquitetura de Custos</p>
+        </header>
+
+        <div class="glass-card p-6">
+            <h3 class="text-lg font-semibold text-slate-800 mb-6 border-b pb-3">Distribuição do Tráfego</h3>
+            <div class="relative h-64 w-full flex justify-center">
+                <canvas id="trafficChart"></canvas>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-card p-6 text-center">
+                <h3 class="text-slate-500 text-sm uppercase">Volume Total</h3>
+                <p class="text-3xl font-bold text-slate-800 mt-2">626.900</p>
+            </div>
+            <div class="glass-card p-6 text-center">
+                <h3 class="text-slate-500 text-sm uppercase">Uso da Franquia</h3>
+                <p class="text-3xl font-bold text-slate-800 mt-2">62,7%</p>
+            </div>
+            <div class="glass-card p-6 text-center">
+                <h3 class="text-slate-500 text-sm uppercase">Custo Extra</h3>
+                <p class="text-3xl font-bold text-emerald-600 mt-2">$0,00</p>
+            </div>
+        </div>
+
+        <div class="glass-card p-8">
+            <h2 class="text-2xl font-bold text-slate-900 mb-6 border-b pb-4">Modelagem Analítica de Telemetria</h2>
+            
+            <div class="space-y-8">
+                <section>
+                    <h3 class="font-bold text-indigo-700 text-lg mb-2">1. Sistema de Variáveis Independentes</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm bg-slate-50 p-4 rounded-lg">
+                        <div>U<sub>total</sub> (Base): 20.000</div>
+                        <div>g (Crescimento): 10%</div>
+                        <div>U<sub>new</sub> (Novos): 2.000</div>
+                        <div>E<sub>DAU</sub> (Engajamento): 20%</div>
+                        <div>S<sub>user</sub> (Sessões): 1,5</div>
+                        <div>D (Dias): 30</div>
+                    </div>
+                </section>
+
+                <section>
+                    <h3 class="font-bold text-indigo-700 text-lg mb-2">2. Equação do Motor de Sessões (S<sub>total</sub>)</h3>
+                    <div class="math-box">
+                        S<sub>total</sub> = (U<sub>total</sub> * E<sub>DAU</sub>) * S<sub>user</sub> * D<br>
+                        S<sub>total</sub> = (20.000 * 0,20) * 1,5 * 30<br>
+                        S<sub>total</sub> = 180.000
+                    </div>
+                </section>
+
+                <section>
+                    <h3 class="font-bold text-indigo-700 text-lg mb-2">3. Probabilidade & Modelagem de Uso Diário</h3>
+                    <p class="text-sm text-slate-600 mb-2">Baseado em probabilidade (P) sobre S<sub>total</sub>:</p>
+                    <div class="math-box text-sm">
+                        L<sub>login</sub> = 180.000 * 0,833 = 150.000<br>
+                        L<sub>view</sub> = 180.000 * 0,50 = 90.000<br>
+                        L<sub>pix</sub> = 180.000 * 0,25 = 45.000<br>
+                        L<sub>fail</sub> = 45.000 * 0,05 = 2.250<br>
+                        L<sub>api</sub> (15 req/sessão * 2,22% erro) = 60.000
+                    </div>
+                </section>
+
+                <section>
+                    <h3 class="font-bold text-indigo-700 text-lg mb-2">4. Funil de Onboarding (Decaimento)</h3>
+                    <div class="math-box text-sm">
+                        F<sub>start</sub> = 2.000 / 0,666 = 3.000<br>
+                        F<sub>kyc</sub> = 2.000 * 0,90 = 1.800<br>
+                        F<sub>bio</sub> = 1.800 * 0,833 = 1.500<br>
+                        F<sub>act</sub> = 1.000 * 0,80 = 800
+                    </div>
+                </section>
+
+                <section>
+                    <h3 class="font-bold text-indigo-700 text-lg mb-2">5. Função de Custo Financeiro</h3>
+                    <div class="math-box text-sm">
+                        C(x) = max(0, floor((x - I) / T) * V)<br>
+                        C(422.950) = max(0, floor((422.950 - 1.000.000) / 1.000) * 0,28)<br>
+                        C(422.950) = 0
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div class="glass-card overflow-hidden">
+            <div class="p-6 border-b border-slate-100">
+                <h3 class="text-lg font-semibold text-slate-800">Top 5 Eventos Geradores</h3>
+            </div>
+            <table class="w-full text-left">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase"><tr class="px-6 py-4"><th class="px-6 py-4">Evento</th><th class="px-6 py-4 text-right">Volume</th></tr></thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                    <tr><td class="px-6 py-4 font-mono">app_backgrounded</td><td class="px-6 py-4 text-right">180.000</td></tr>
+                    <tr><td class="px-6 py-4 font-mono">login_success</td><td class="px-6 py-4 text-right">150.000</td></tr>
+                    <tr><td class="px-6 py-4 font-mono">statement_viewed</td><td class="px-6 py-4 text-right">90.000</td></tr>
+                    <tr><td class="px-6 py-4 font-mono">api_error</td><td class="px-6 py-4 text-right">60.000</td></tr>
+                    <tr><td class="px-6 py-4 font-mono">pix_received</td><td class="px-6 py-4 text-right">60.000</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('trafficChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Recorrência & Transacional', 'Onboarding & Ativação'],
+                    datasets: [{
+                        data: [608250, 18650],
+                        backgroundColor: ['#1e40af', '#10b981'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '75%' }
+            });
+        });
+    </script>
+</body>
+</html>
